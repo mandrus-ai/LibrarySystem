@@ -1,0 +1,41 @@
+﻿# Qt Creator
+.qtcreator/
+*.pro.user
+*.pro.user.*
+*.autosave
+.qmake.stash
+
+# Build directories
+build/
+build-*/
+debug/
+release/
+Debug/
+Release/
+
+# qmake generated files
+Makefile
+Makefile.*
+
+# Compiled files
+*.o
+*.obj
+*.exe
+*.dll
+*.pdb
+*.ilk
+*.idb
+
+# Logs and temporary files
+*.log
+*.tmp
+*.bak
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Local database config / secrets
+database/DatabaseConfig.ini
