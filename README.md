@@ -1,39 +1,310 @@
-# LibrarySystem Project
+# LibrarySystem — система библиотечного проката книг
 
-Qt Widgets + PostgreSQL project for a library book rental course project.
+## Описание проекта
 
-## Before launch
+`LibrarySystem` — desktop-приложение для автоматизации работы библиотеки, предоставляющей услугу проката книг. Приложение позволяет вести учет читателей, книг, физических экземпляров, выдач, возвратов, штрафов, скидочных категорий, тарифов и финансовых показателей.
 
-Open `database/DatabaseManager.cpp` and check:
+Проект выполнен в рамках курсового проекта по дисциплине «Базы данных». В качестве СУБД используется PostgreSQL, клиентское приложение разработано на C++ с использованием Qt Widgets.
+
+## Основные возможности
+
+Приложение поддерживает работу пользователей с разными ролями:
+
+### Администратор
+
+Администратор имеет доступ к управлению пользователями и основным справочникам системы.
+
+Возможности администратора:
+
+* просмотр пользователей;
+* изменение ролей пользователей;
+* удаление пользователей;
+* работа с читателями;
+* работа с книгами и экземплярами;
+* оформление выдач и возвратов;
+* просмотр истории возвратов;
+* просмотр финансовых отчетов.
+
+В системе предусмотрен защищенный первичный администратор. Его нельзя удалить, а также нельзя изменить ему роль. Это защищает систему от ситуации, при которой в приложении не остается пользователя с административными правами.
+
+### Библиотекарь
+
+Библиотекарь выполняет основные операционные действия, связанные с обслуживанием читателей.
+
+Возможности библиотекаря:
+
+* просмотр, поиск, добавление, изменение и удаление читателей;
+* просмотр книг и экземпляров;
+* добавление и изменение экземпляров;
+* поиск доступных экземпляров;
+* оформление выдач;
+* оформление возвратов;
+* добавление штрафов и скидочных категорий к возврату;
+* просмотр истории возвратов.
+
+### Бухгалтер
+
+Бухгалтер работает с финансовой частью системы.
+
+Возможности бухгалтера:
+
+* просмотр финансовой сводки за период;
+* просмотр рейтинга книг по доходу;
+* просмотр штрафов за период;
+* просмотр скидок за период;
+* просмотр истории возвратов;
+* работа с тарифами;
+* назначение тарифов книгам.
+
+## Технологии
+
+В проекте используются:
+
+* C++17;
+* Qt Widgets;
+* Qt SQL;
+* PostgreSQL;
+* qmake;
+* Git.
+
+## Архитектура проекта
+
+Проект построен с разделением логики по слоям. Используется упрощенный MVC-подход.
+
+Основные слои:
+
+* `models` — классы предметной области;
+* `repositories` — классы для выполнения SQL-запросов и преобразования результатов в объекты;
+* `controllers` — классы бизнес-логики;
+* `views` — окна и диалоговые формы интерфейса;
+* `database` — подключение к базе данных и SQL-скрипты.
+
+Работа с базой данных выполняется через `QSqlDatabase` и `QSqlQuery`. SQL-запросы выполняются параметрически через `prepare()` и `bindValue()`. Результаты запросов преобразуются в объекты моделей, что соответствует ручному ORM-подходу.
+
+## Структура проекта
+
+```text
+LibrarySystem_Project
+│   .gitignore
+│   LibrarySystem.pro
+│   main.cpp
+│   README.md
+│
+├── controllers
+│   ├── AuthController.cpp
+│   ├── AuthController.h
+│   ├── BookController.cpp
+│   ├── BookController.h
+│   ├── LoanReturnController.cpp
+│   ├── LoanReturnController.h
+│   ├── ReaderController.cpp
+│   ├── ReaderController.h
+│   ├── ReportController.cpp
+│   ├── ReportController.h
+│   ├── UserController.cpp
+│   └── UserController.h
+│
+├── database
+│   ├── DatabaseManager.cpp
+│   ├── DatabaseManager.h
+│   └── sql
+│       ├── 01_create_database.sql
+│       └── 02_test_data.sql
+│
+├── models
+│   ├── Book.cpp
+│   ├── Book.h
+│   ├── BookCopy.cpp
+│   ├── BookCopy.h
+│   ├── InfoModels.cpp
+│   ├── InfoModels.h
+│   ├── Reader.cpp
+│   ├── Reader.h
+│   ├── Role.cpp
+│   ├── Role.h
+│   ├── Tariff.cpp
+│   ├── Tariff.h
+│   ├── User.cpp
+│   └── User.h
+│
+├── repositories
+│   ├── BookRepository.cpp
+│   ├── BookRepository.h
+│   ├── LoanRepository.cpp
+│   ├── LoanRepository.h
+│   ├── ReaderRepository.cpp
+│   ├── ReaderRepository.h
+│   ├── ReportRepository.cpp
+│   ├── ReportRepository.h
+│   ├── ReturnRepository.cpp
+│   ├── ReturnRepository.h
+│   ├── UserRepository.cpp
+│   └── UserRepository.h
+│
+└── views
+    ├── LoginWindow.cpp
+    ├── LoginWindow.h
+    ├── MainWindow.cpp
+    ├── MainWindow.h
+    ├── RegisterDialog.cpp
+    └── RegisterDialog.h
+```
+
+## Подготовка базы данных
+
+Перед запуском приложения необходимо создать базу данных PostgreSQL.
+
+Рекомендуемое имя базы данных:
+
+```text
+library_db
+```
+
+Порядок подготовки базы данных через pgAdmin:
+
+1. Создать пустую базу данных `library_db`.
+2. Открыть Query Tool для базы `library_db`.
+3. Выполнить скрипт:
+
+```text
+database/sql/01_create_database.sql
+```
+
+4. После создания структуры выполнить скрипт с тестовыми данными:
+
+```text
+database/sql/02_test_data.sql
+```
+
+Первый скрипт создает таблицы, ограничения, внешние ключи, функции и триггеры. Второй скрипт заполняет базу тестовыми данными.
+
+## Тестовые учетные записи
+
+После выполнения тестового скрипта доступны следующие пользователи:
+
+| Логин      | Пароль       | Роль                     |
+| ---------- | ------------ | ------------------------ |
+| `admin`    | `Admin123!`  | защищенный администратор |
+| `admin2`   | `Admin123!2` | администратор            |
+| `mandrus`  | `v2200erT!`  | библиотекарь             |
+| `mandrus2` | `v2200erT!`  | бухгалтер                |
+
+Пароли в базе данных хранятся не в открытом виде, а в виде SHA-256 хэшей.
+
+## Настройка подключения к базе данных
+
+Перед запуском приложения необходимо открыть файл:
+
+```text
+database/DatabaseManager.cpp
+```
+
+и проверить параметры подключения:
 
 ```cpp
 m_database.setHostName("127.0.0.1");
 m_database.setPort(2200);
-m_database.setDatabaseName("library_rental_db");
+m_database.setDatabaseName("library_db");
 m_database.setUserName("postgres");
-m_database.setPassword("YOUR_POSTGRES_PASSWORD");
+m_database.setPassword("ТВОЙ_ПАРОЛЬ");
 ```
 
-The project uses the PostgreSQL driver `QPSQL`. PostgreSQL `bin` must be available in PATH for Qt Creator run environment.
+В строке:
 
-## Test users
+```cpp
+m_database.setPassword("ТВОЙ_ПАРОЛЬ");
+```
 
-If the database was filled with the prepared test data and password hashes:
+нужно заменить `ТВОЙ_ПАРОЛЬ` на пароль от локального пользователя PostgreSQL.
 
-- `admin_user` / `Admin123!`
-- `librarian_user` / `Librarian123!`
-- `accountant_user` / `Accountant123!`
+Если PostgreSQL работает на другом порту, необходимо изменить значение:
 
-## Main fixes in this version
+```cpp
+m_database.setPort(2200);
+```
 
-- Reader IDs are hidden in the UI; gaps in identity values are normal for PostgreSQL after failed inserts.
-- `Refresh` buttons now mean reloading data from PostgreSQL.
-- Book copies can be edited without changing their ID; copies with status `выдан` are protected from manual editing.
-- Loan creation has search by reader and by available book/copy.
-- Active loans and returns can be searched by reader, phone, book title or inventory number.
-- Return history is moved to a separate tab and is visible to the accountant.
-- Loan issue date cannot be earlier than the current date.
-- Account menu contains profile data update and logout.
-- Accountant can manage tariffs and assign a tariff to a book.
-- Financial formulas use `(cost_per_day * rental_days + min_cost) * (1 - discount_percent / 100) + penalties`.
-- Primary admin `admin_user` and current user are protected from unsafe role changes/deletion.
+## Запуск проекта
+
+Для запуска проекта необходимо:
+
+1. Открыть Qt Creator.
+2. Выбрать пункт `Файл → Открыть файл или проект`.
+3. Открыть файл:
+
+```text
+LibrarySystem.pro
+```
+
+4. Выбрать комплект сборки `Desktop Qt MinGW`.
+5. Выполнить `Запустить qmake`.
+6. Выполнить `Пересобрать проект`.
+7. Запустить приложение.
+
+## Бизнес-правила, реализованные в базе данных
+
+В базе данных реализованы ограничения и триггеры, обеспечивающие корректность данных.
+
+Основные правила:
+
+* логин пользователя уникален;
+* пароль хранится в виде хэша;
+* пользователь связан с ролью;
+* читатель может иметь несколько скидочных категорий;
+* физический экземпляр относится к конкретной книге;
+* инвентарный номер экземпляра уникален;
+* выдать можно только доступный экземпляр;
+* после выдачи экземпляр получает статус `выдан`;
+* возврат связан только с выдачей;
+* одна выдача может иметь не более одного возврата;
+* после возврата экземпляр снова становится доступным;
+* дата возврата не может быть раньше даты выдачи;
+* защищенного администратора нельзя удалить;
+* защищенному администратору нельзя изменить роль.
+
+## Финансовая логика
+
+Доход по возврату рассчитывается на основе тарифа, срока проката, скидок и штрафов.
+
+Используемая формула:
+
+```text
+(стоимость_дня × количество_дней + минимальная_стоимость) × (1 - процент_скидки / 100) + штраф
+```
+
+Где:
+
+* `стоимость_дня` — стоимость одного дня проката по тарифу;
+* `количество_дней` — срок между датой выдачи и фактической датой возврата;
+* `минимальная_стоимость` — минимальная стоимость проката по тарифу;
+* `процент_скидки` — суммарная скидка по примененным категориям;
+* `штраф` — сумма начисленных штрафов.
+
+Залог в финансовый доход не включается, так как он является обеспечительным платежом.
+
+## Работа с Git
+
+В репозиторий должны попадать только исходные файлы проекта и SQL-скрипты. Локальные файлы Qt Creator, результаты сборки и исполняемые файлы исключены через `.gitignore`.
+
+Не коммитятся:
+
+* папка `build`;
+* папка `.qtcreator`;
+* файлы `*.pro.user`;
+* `Makefile`;
+* объектные файлы;
+* исполняемые файлы;
+* локальные конфигурации с паролями.
+
+Перед коммитом рекомендуется проверить статус:
+
+```powershell
+git status
+```
+
+Для создания чистого архива проекта можно использовать команду:
+
+```powershell
+git archive --format=zip --output=LibrarySystem_Project_clean.zip HEAD
+```
+
+Такой архив содержит только файлы, попавшие в последний коммит, без результатов сборки и локального мусора.
